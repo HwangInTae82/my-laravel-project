@@ -1,0 +1,55 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: laravel-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql_db
+      - postgres_db
+    networks:
+      - app-network
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: laravel-mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: your_mysql_password
+      MYSQL_DATABASE: laravel_mysql_db
+      MYSQL_USER: laravel_mysql_user
+      MYSQL_PASSWORD: your_mysql_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_db-data:/var/lib/mysql
+    networks:
+      - app-network
+
+  postgres_db:
+    image: postgres:17
+    container_name: laravel-postgres-db
+    environment:
+      POSTGRES_DB: laravel_postgres_db
+      POSTGRES_USER: laravel_postgres_user
+      POSTGRES_PASSWORD: your_postgres_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql_db-data:
+    driver: local
+  postgres_db-data:
+    driver: local
